@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Little Math · Divisibility by 2</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #f0f4f8;
+            color: #1e293b;
+            padding: 0;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .math-card {
+            background: white;
+            border-radius: 0;
+            box-shadow: none;
+            border: none;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 0 0 1rem 0;
+        }
+
+        .header-row {
+            background: white;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            margin-bottom: 1rem;
+        }
+
+        .header-row h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .font-scale-control {
+            display: flex;
+            align-items: center;
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 2px 6px;
+            gap: 2px;
+        }
+
+        .font-scale-btn {
+            background: transparent;
+            border: none;
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            line-height: 1;
+            transition: 0.15s;
+        }
+
+        .font-scale-btn:active {
+            background: #cbd5e1;
+        }
+
+        .font-scale-label {
+            color: #64748b;
+            font-size: 0.75rem;
+            font-weight: 600;
+            min-width: 36px;
+            text-align: center;
+            user-select: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: white;
+            border: 1.5px solid #cbd5e1;
+            padding: 0.6rem 1.1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #7c3aed;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            background: #f5f3ff;
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: #7c3aed;
+            border-color: #7c3aed;
+            color: white;
+            box-shadow: 0 3px 8px rgba(124, 58, 237, 0.25);
+        }
+
+        .btn-primary:active {
+            background: #6d28d9;
+            transform: translateY(1px);
+        }
+
+        .problem-list-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 0 1.25rem;
+        }
+
+        .problem-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+            transition: 0.15s;
+            gap: 1rem;
+        }
+
+        .problem-left-side {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.1rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .serial-number {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #94a3b8;
+            min-width: 1.5rem;
+            text-align: left;
+            flex-shrink: 0;
+            line-height: 1.3;
+        }
+
+        .question-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .question-prompt {
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.35;
+        }
+
+        .number-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            align-items: center;
+        }
+
+        .num-chip {
+            min-width: 3.6rem;
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            background: white;
+            border: 2.5px solid #cbd5e1;
+            color: #0f172a;
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: 0.15s;
+            user-select: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.2;
+        }
+
+        .num-chip:active {
+            transform: scale(0.94);
+        }
+
+        /* Student circled state */
+        .num-chip.selected {
+            border-color: #7c3aed;
+            background: #f5f3ff;
+            color: #6d28d9;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.22);
+        }
+
+        /* Revealed states */
+        .num-chip.revealed-correct {
+            border-color: #16a34a;
+            background: #dcfce7;
+            color: #166534;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+        }
+
+        .num-chip.revealed-missed {
+            border-color: #16a34a;
+            border-style: dashed;
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        .num-chip.revealed-wrong {
+            border-color: #ef4444;
+            background: #fee2e2;
+            color: #991b1b;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18);
+        }
+
+        .num-chip.revealed-neutral {
+            border-color: #e2e8f0;
+            background: #f1f5f9;
+            color: #94a3b8;
+        }
+
+        .answer-rule-badge {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #9333ea;
+            background: #f3e8ff;
+            padding: 0.2rem 0.7rem;
+            border-radius: 8px;
+            width: fit-content;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.35;
+        }
+
+        .btn-reveal {
+            background: #e2e8f0;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #475569;
+            cursor: pointer;
+            transition: 0.15s;
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-left: auto;
+        }
+
+        .btn-reveal:active {
+            background: #cbd5e1;
+            transform: scale(0.95);
+        }
+
+        .btn-reveal.revealed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .btn-reveal.revealed:active {
+            background: #bbf7d0;
+        }
+
+        @media (max-width: 540px) {
+            .header-row { padding: 0.75rem 0.85rem; }
+            .header-row h1 { font-size: 1.2rem; }
+            .btn { font-size: 0.8rem; padding: 0.5rem 0.9rem; }
+            .problem-list-wrapper { padding: 0 0.85rem; gap: 0.85rem; }
+            .problem-row { padding: 0.85rem 0.9rem; gap: 0.65rem; align-items: flex-start; flex-direction: column; }
+            .problem-left-side { gap: 0.65rem; width: 100%; }
+            .serial-number { font-size: 1.2rem; margin-top: 0.05rem; }
+            .question-prompt { font-size: 1.05rem; }
+            .num-chip { font-size: 1.3rem; min-width: 3.1rem; padding: 0.4rem 0.75rem; }
+            .answer-rule-badge { font-size: 0.82rem; }
+            .btn-reveal { font-size: 0.8rem; padding: 0.5rem 0.9rem; align-self: flex-end; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="math-card" id="mathCard">
+    <div class="header-row">
+        <h1>🔢 Divisibility by 2</h1>
+        <div class="header-controls">
+
+            <div class="font-scale-control" title="Adjust Font Size">
+                <button class="font-scale-btn" id="fontDecBtn">A-</button>
+                <span class="font-scale-label" id="fontScaleLabel">100%</span>
+                <button class="font-scale-btn" id="fontIncBtn">A+</button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn" id="regenerateBtn">🔄 Regenerate</button>
+                <button class="btn btn-primary" id="showAllBtn">👀 Show all</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="problem-list-wrapper" id="problemGrid"></div>
+</div>
+
+<script>
+    (function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const studentId = urlParams.get('studentId') || 'default';
+        const rawSeed = urlParams.get('seed');
+        const hasSeed = rawSeed !== null && rawSeed !== '' && !Number.isNaN(Number(rawSeed));
+        // Deterministic seed handling identical to Class Manager integration
+        let seed = hasSeed ? (Number(rawSeed) >>> 0) : ((Math.random() * 4294967296) >>> 0);
+        let rng = createSeededRandom(seed);
+
+        function createSeededRandom(s) {
+            let a = s >>> 0;
+            return function () {
+                a |= 0;
+                a = (a + 0x6D2B79F5) | 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        const BASE_KEY = `littleMathDiv2_v1_student_${studentId}`;
+        function storageKey() { return hasSeed ? BASE_KEY + '_seed_' + seed : BASE_KEY; }
+
+        const FONT_SCALE_KEY = 'littleMath_globalFontScale';
+        const PROBLEM_COUNT = 4;
+        const NUMBERS_PER_QUESTION = 5;
+
+        let problems = [];
+        let globalShowAll = false;
+        let fontScale = 100;
+
+        const problemGrid = document.getElementById('problemGrid');
+        const regenerateBtn = document.getElementById('regenerateBtn');
+        const showAllBtn = document.getElementById('showAllBtn');
+        const fontDecBtn = document.getElementById('fontDecBtn');
+        const fontIncBtn = document.getElementById('fontIncBtn');
+        const fontScaleLabel = document.getElementById('fontScaleLabel');
+
+        // --- Random & Conceptual Trap Generators ---
+
+        function randomInt(min, max) {
+            return Math.floor(rng() * (max - min + 1)) + min;
+        }
+
+        function pickRandom(arr) {
+            return arr[Math.floor(rng() * arr.length)];
+        }
+
+        function shuffle(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(rng() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        const EVEN_DIGITS = [0, 2, 4, 6, 8];
+        const NON_ZERO_EVEN_DIGITS = [2, 4, 6, 8];
+        const ODD_DIGITS = [1, 3, 5, 7, 9];
+
+        /**
+         * Generates a single tricky 2-digit or 3-digit EVEN number (divisible by 2):
+         * - Leading/middle digits are deliberately odd (or include 0) to test whether
+         *   the student looks ONLY at the ones digit instead of other digits.
+         * - Frequently ends in 0 to test the misconception that 0 is not even/divisible by 2.
+         */
+        function makeTrickyEven(digits) {
+            const trapType = randomInt(0, 3);
+            if (digits === 2) {
+                if (trapType === 0) {
+                    // Odd tens + 0 (e.g., 10, 30, 50, 70, 90)
+                    return pickRandom(ODD_DIGITS) * 10;
+                } else if (trapType === 1) {
+                    // Odd tens + even ones (e.g., 14, 32, 58, 76, 94)
+                    return pickRandom(ODD_DIGITS) * 10 + pickRandom(NON_ZERO_EVEN_DIGITS);
+                } else if (trapType === 2) {
+                    // Even tens + 0 (e.g., 20, 40, 60, 80)
+                    return pickRandom(NON_ZERO_EVEN_DIGITS) * 10;
+                } else {
+                    // Odd tens + 2 or 8 (classic "looks odd" trap)
+                    return pickRandom(ODD_DIGITS) * 10 + pickRandom([2, 4, 6, 8]);
+                }
+            } else {
+                if (trapType === 0) {
+                    // All leading digits odd + ends in 0 (e.g., 130, 370, 590, 910)
+                    return pickRandom(ODD_DIGITS) * 100 + pickRandom(ODD_DIGITS) * 10;
+                } else if (trapType === 1) {
+                    // All leading digits odd + even ones (e.g., 134, 358, 572, 796, 918)
+                    return pickRandom(ODD_DIGITS) * 100 + pickRandom(ODD_DIGITS) * 10 + pickRandom(NON_ZERO_EVEN_DIGITS);
+                } else if (trapType === 2) {
+                    // Zero in tens place + even ones (e.g., 102, 308, 504, 706, 900)
+                    return pickRandom(ODD_DIGITS) * 100 + pickRandom(EVEN_DIGITS);
+                } else {
+                    // Even hundreds, odd tens, ends in 0 or even (e.g., 210, 438, 650, 874)
+                    return pickRandom(NON_ZERO_EVEN_DIGITS) * 100 + pickRandom(ODD_DIGITS) * 10 + pickRandom(EVEN_DIGITS);
+                }
+            }
+        }
+
+        /**
+         * Generates a single tricky 2-digit or 3-digit ODD number (not divisible by 2):
+         * - Leading/middle digits are deliberately all even (e.g., 21, 43, 65, 89, 243, 487, 801)
+         *   to catch students who think "mostly even digits" means divisible by 2.
+         * - Includes internal zeros like 201, 403, 605, 809.
+         */
+        function makeTrickyOdd(digits) {
+            const trapType = randomInt(0, 3);
+            if (digits === 2) {
+                if (trapType === 0 || trapType === 1) {
+                    // Even tens + odd ones (e.g., 21, 43, 65, 87, 29)
+                    return pickRandom(NON_ZERO_EVEN_DIGITS) * 10 + pickRandom(ODD_DIGITS);
+                } else if (trapType === 2) {
+                    // Repeated odd or high odd (e.g., 11, 33, 55, 77, 99)
+                    const d = pickRandom(ODD_DIGITS);
+                    return d * 10 + d;
+                } else {
+                    // Odd tens + odd ones (e.g., 17, 39, 53, 75, 91)
+                    return pickRandom(ODD_DIGITS) * 10 + pickRandom(ODD_DIGITS);
+                }
+            } else {
+                if (trapType === 0) {
+                    // All leading digits even + odd ones (e.g., 241, 463, 685, 829)
+                    return pickRandom(NON_ZERO_EVEN_DIGITS) * 100 + pickRandom(NON_ZERO_EVEN_DIGITS) * 10 + pickRandom(ODD_DIGITS);
+                } else if (trapType === 1) {
+                    // Even hundreds + 0 in tens + odd ones (e.g., 201, 403, 605, 809)
+                    return pickRandom(NON_ZERO_EVEN_DIGITS) * 100 + pickRandom(ODD_DIGITS);
+                } else if (trapType === 2) {
+                    // Ends in 0? No, odd ends in 1/3/5/7/9 — palindrome trap (e.g., 101, 303, 505, 707, 909)
+                    const d = pickRandom(ODD_DIGITS);
+                    return d * 100 + d;
+                } else {
+                    // Even hundreds, even tens, ends in 1 or 9 (e.g., 281, 429, 643, 867)
+                    return pickRandom(NON_ZERO_EVEN_DIGITS) * 100 + pickRandom(EVEN_DIGITS) * 10 + pickRandom(ODD_DIGITS);
+                }
+            }
+        }
+
+        /**
+         * Builds a list of 5 unique tricky numbers of the given digit length (2 or 3)
+         * containing a balanced mix (2 or 3 even, never 0 or 5) and avoiding cross-question duplicates.
+         */
+        function buildNumberList(digits, globalUsed) {
+            const targetEvenCount = rng() < 0.5 ? 2 : 3;
+            const targetOddCount = NUMBERS_PER_QUESTION - targetEvenCount;
+            const localSet = new Set();
+            const nums = [];
+
+            // Guarantee at least one number ending in 0 when generating 2+ even numbers
+            let mustIncludeTrailingZero = rng() < 0.8;
+
+            let attempts = 0;
+            while (nums.filter(n => n % 2 === 0).length < targetEvenCount && attempts < 200) {
+                attempts++;
+                let candidate = makeTrickyEven(digits);
+                if (mustIncludeTrailingZero) {
+                    candidate = Math.floor(candidate / 10) * 10;
+                    mustIncludeTrailingZero = false;
+                }
+                if (localSet.has(candidate) || globalUsed.has(candidate)) continue;
+                localSet.add(candidate);
+                globalUsed.add(candidate);
+                nums.push(candidate);
+            }
+
+            attempts = 0;
+            while (nums.filter(n => n % 2 !== 0).length < targetOddCount && attempts < 200) {
+                attempts++;
+                const candidate = makeTrickyOdd(digits);
+                if (localSet.has(candidate) || globalUsed.has(candidate)) continue;
+                localSet.add(candidate);
+                globalUsed.add(candidate);
+                nums.push(candidate);
+            }
+
+            // Fallback safety fill in case globalUsed was tight
+            const minVal = digits === 2 ? 10 : 100;
+            const maxVal = digits === 2 ? 99 : 999;
+            while (nums.length < NUMBERS_PER_QUESTION) {
+                const needEven = nums.filter(n => n % 2 === 0).length < targetEvenCount;
+                let candidate = randomInt(minVal, maxVal);
+                if (needEven && candidate % 2 !== 0) candidate += 1;
+                if (!needEven && candidate % 2 === 0) candidate += 1;
+                if (candidate > maxVal) candidate -= 2;
+                if (!localSet.has(candidate)) {
+                    localSet.add(candidate);
+                    globalUsed.add(candidate);
+                    nums.push(candidate);
+                }
+            }
+
+            return shuffle(nums);
+        }
+
+        // --- Font Scale Controls ---
+
+        function loadFontScale() {
+            const stored = localStorage.getItem(FONT_SCALE_KEY);
+            if (stored && !isNaN(stored)) {
+                fontScale = parseInt(stored, 10);
+            } else {
+                fontScale = 100;
+            }
+            applyFontScale();
+        }
+
+        function applyFontScale() {
+            document.body.style.zoom = (fontScale / 100);
+            if (fontScaleLabel) fontScaleLabel.textContent = fontScale + '%';
+            postHeight();
+        }
+
+        function postHeight() {
+            try {
+                const card = document.getElementById('mathCard');
+                const h = Math.ceil(card.getBoundingClientRect().height * (parseFloat(document.body.style.zoom) || 1)) + 8;
+                window.parent.postMessage({ type: 'resizeIframe', height: h }, '*');
+            } catch (e) {}
+        }
+
+        function saveFontScale() {
+            localStorage.setItem(FONT_SCALE_KEY, fontScale);
+        }
+
+        fontDecBtn.addEventListener('click', () => {
+            if (fontScale > 50) {
+                fontScale -= 10;
+                applyFontScale();
+                saveFontScale();
+            }
+        });
+
+        fontIncBtn.addEventListener('click', () => {
+            fontScale += 10;
+            applyFontScale();
+            saveFontScale();
+        });
+
+        // --- Problem Generation ---
+
+        function generateProblems() {
+            rng = createSeededRandom(seed);
+            const globalUsed = new Set();
+
+            const specs = [
+                {
+                    type: 'A',
+                    digits: 2,
+                    wantDivisible: true,
+                    prompt: 'Circle the numbers which are exactly divisible by 2'
+                },
+                {
+                    type: 'B',
+                    digits: 3,
+                    wantDivisible: false,
+                    prompt: 'Circle the numbers which are not exactly divisible by 2'
+                },
+                {
+                    type: 'C',
+                    digits: 2,
+                    wantDivisible: false,
+                    prompt: 'Circle the numbers which are not exactly divisible by 2'
+                },
+                {
+                    type: 'D',
+                    digits: 3,
+                    wantDivisible: true,
+                    prompt: 'Circle the numbers which are exactly divisible by 2'
+                }
+            ];
+
+            const shuffledSpecs = shuffle(specs);
+            return shuffledSpecs.map(spec => {
+                const numbers = buildNumberList(spec.digits, globalUsed);
+                return {
+                    type: spec.type,
+                    digits: spec.digits,
+                    wantDivisible: spec.wantDivisible,
+                    prompt: spec.prompt,
+                    numbers,
+                    selected: [],
+                    revealed: false
+                };
+            });
+        }
+
+        function regenerateAll() {
+            seed = (Math.random() * 4294967296) >>> 0;
+            problems = generateProblems();
+            globalShowAll = false;
+            updateShowAllButton();
+            saveState();
+            render();
+        }
+
+        function toggleShowAll() {
+            const allRevealed = problems.every(p => p.revealed);
+
+            if (allRevealed) {
+                problems.forEach(p => p.revealed = false);
+                globalShowAll = false;
+            } else {
+                problems.forEach(p => p.revealed = true);
+                globalShowAll = true;
+            }
+
+            updateShowAllButton();
+            saveState();
+            render();
+        }
+
+        function updateShowAllButton() {
+            const allRevealed = problems.every(p => p.revealed);
+            if (allRevealed) {
+                showAllBtn.innerHTML = '🙈 Hide all';
+                showAllBtn.classList.remove('btn-primary');
+                showAllBtn.style.background = '#e2e8f0';
+                showAllBtn.style.color = '#475569';
+                showAllBtn.style.borderColor = '#cbd5e1';
+                showAllBtn.style.boxShadow = 'none';
+            } else {
+                showAllBtn.innerHTML = '👀 Show all';
+                showAllBtn.classList.add('btn-primary');
+                showAllBtn.style.background = '';
+                showAllBtn.style.color = '';
+                showAllBtn.style.borderColor = '';
+                showAllBtn.style.boxShadow = '';
+            }
+        }
+
+        function toggleReveal(index) {
+            if (index < 0 || index >= problems.length) return;
+            problems[index].revealed = !problems[index].revealed;
+            globalShowAll = problems.every(p => p.revealed);
+            updateShowAllButton();
+            saveState();
+            render();
+        }
+
+        function toggleSelectNumber(qIndex, num) {
+            const p = problems[qIndex];
+            if (!p || p.revealed) return; // Lock selection while revealed
+            if (!Array.isArray(p.selected)) p.selected = [];
+            const pos = p.selected.indexOf(num);
+            if (pos === -1) {
+                p.selected.push(num);
+            } else {
+                p.selected.splice(pos, 1);
+            }
+            saveState();
+            render();
+        }
+
+        function saveState() {
+            try {
+                const state = {
+                    problems: problems.map(p => ({
+                        type: p.type,
+                        digits: p.digits,
+                        wantDivisible: p.wantDivisible,
+                        prompt: p.prompt,
+                        numbers: p.numbers.slice(),
+                        selected: Array.isArray(p.selected) ? p.selected.slice() : [],
+                        revealed: p.revealed
+                    })),
+                    globalShowAll: globalShowAll
+                };
+                localStorage.setItem(storageKey(), JSON.stringify(state));
+            } catch (e) {
+                console.warn('Could not save state', e);
+            }
+        }
+
+        function isValidProblemSet(arr) {
+            if (!Array.isArray(arr) || arr.length !== PROBLEM_COUNT) return false;
+            const seenTypes = new Set();
+
+            for (const p of arr) {
+                if (
+                    !p ||
+                    !['A', 'B', 'C', 'D'].includes(p.type) ||
+                    (p.digits !== 2 && p.digits !== 3) ||
+                    typeof p.wantDivisible !== 'boolean' ||
+                    typeof p.prompt !== 'string' ||
+                    !Array.isArray(p.numbers) ||
+                    p.numbers.length !== NUMBERS_PER_QUESTION ||
+                    typeof p.revealed !== 'boolean'
+                ) {
+                    return false;
+                }
+
+                if (seenTypes.has(p.type)) return false;
+                seenTypes.add(p.type);
+
+                const localSet = new Set();
+                let evenCount = 0;
+                for (const n of p.numbers) {
+                    if (typeof n !== 'number' || !Number.isInteger(n)) return false;
+                    if (String(n).length !== p.digits) return false;
+                    if (localSet.has(n)) return false;
+                    localSet.add(n);
+                    if (n % 2 === 0) evenCount++;
+                }
+
+                // Must be a mixed list (never all even or all odd)
+                if (evenCount === 0 || evenCount === NUMBERS_PER_QUESTION) return false;
+            }
+
+            return seenTypes.size === PROBLEM_COUNT;
+        }
+
+        function loadState() {
+            if (hasSeed) {
+                problems = generateProblems();
+                globalShowAll = false;
+                try {
+                    const st = JSON.parse(localStorage.getItem(storageKey()) || 'null');
+                    if (st && Array.isArray(st.problems)) {
+                        st.problems.forEach((q, i) => {
+                            const p = problems[i];
+                            if (!p || !q) return;
+                            const sameNums = Array.isArray(q.numbers) &&
+                                q.numbers.length === p.numbers.length &&
+                                q.numbers.every((val, idx) => val === p.numbers[idx]);
+                            if (sameNums) {
+                                if (Array.isArray(q.selected)) {
+                                    p.selected = q.selected.filter(n => p.numbers.includes(n));
+                                }
+                                if (q.revealed === true) p.revealed = true;
+                            }
+                        });
+                    }
+                } catch (e) {}
+                globalShowAll = problems.every(p => p.revealed);
+                return;
+            }
+            try {
+                const raw = localStorage.getItem(storageKey());
+                if (raw) {
+                    const state = JSON.parse(raw);
+                    if (state.problems && isValidProblemSet(state.problems)) {
+                        problems = state.problems.map(p => ({
+                            ...p,
+                            selected: Array.isArray(p.selected)
+                                ? p.selected.filter(n => p.numbers.includes(n))
+                                : []
+                        }));
+                        globalShowAll = !!state.globalShowAll;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Failed to load state, generating new', e);
+            }
+            problems = generateProblems();
+            globalShowAll = false;
+            saveState();
+        }
+
+        function render() {
+            if (!problemGrid) return;
+            problemGrid.innerHTML = '';
+
+            problems.forEach((p, idx) => {
+                const row = document.createElement('div');
+                row.className = 'problem-row';
+
+                const leftSide = document.createElement('div');
+                leftSide.className = 'problem-left-side';
+
+                const serialDiv = document.createElement('div');
+                serialDiv.className = 'serial-number';
+                serialDiv.textContent = `${idx + 1}.`;
+
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'question-content';
+
+                const promptDiv = document.createElement('div');
+                promptDiv.className = 'question-prompt';
+                promptDiv.textContent = p.prompt;
+
+                const chipsDiv = document.createElement('div');
+                chipsDiv.className = 'number-chips';
+
+                const selectedSet = new Set(Array.isArray(p.selected) ? p.selected : []);
+
+                p.numbers.forEach(num => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'num-chip';
+                    chip.textContent = num;
+
+                    const isTarget = p.wantDivisible ? (num % 2 === 0) : (num % 2 !== 0);
+                    const isSelected = selectedSet.has(num);
+
+                    if (p.revealed) {
+                        if (isTarget && isSelected) {
+                            chip.classList.add('revealed-correct');
+                        } else if (isTarget && !isSelected) {
+                            chip.classList.add('revealed-missed');
+                        } else if (!isTarget && isSelected) {
+                            chip.classList.add('revealed-wrong');
+                        } else {
+                            chip.classList.add('revealed-neutral');
+                        }
+                    } else if (isSelected) {
+                        chip.classList.add('selected');
+                    }
+
+                    chip.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleSelectNumber(idx, num);
+                    });
+
+                    chipsDiv.appendChild(chip);
+                });
+
+                contentDiv.appendChild(promptDiv);
+                contentDiv.appendChild(chipsDiv);
+
+                if (p.revealed) {
+                    const ruleBadge = document.createElement('div');
+                    ruleBadge.className = 'answer-rule-badge';
+                    const targets = p.numbers.filter(n => p.wantDivisible ? (n % 2 === 0) : (n % 2 !== 0));
+                    const ruleText = p.wantDivisible
+                        ? 'Ends in 0, 2, 4, 6, or 8'
+                        : 'Ends in 1, 3, 5, 7, or 9';
+                    ruleBadge.textContent = `Answer: ${targets.join(', ')} (${ruleText})`;
+                    contentDiv.appendChild(ruleBadge);
+                }
+
+                leftSide.appendChild(serialDiv);
+                leftSide.appendChild(contentDiv);
+
+                const revealBtn = document.createElement('button');
+                revealBtn.className = `btn-reveal ${p.revealed ? 'revealed' : ''}`;
+                revealBtn.textContent = p.revealed ? '✓ Hide' : '👁️ Show';
+                revealBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleReveal(idx);
+                });
+
+                row.appendChild(leftSide);
+                row.appendChild(revealBtn);
+                problemGrid.appendChild(row);
+            });
+            postHeight();
+        }
+
+        function init() {
+            loadFontScale();
+            loadState();
+            updateShowAllButton();
+            render();
+
+            if (hasSeed) regenerateBtn.style.display = 'none';
+            regenerateBtn.addEventListener('click', regenerateAll);
+            window.addEventListener('load', postHeight);
+            window.addEventListener('resize', postHeight);
+            showAllBtn.addEventListener('click', toggleShowAll);
+
+            window.addEventListener('beforeunload', saveState);
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
